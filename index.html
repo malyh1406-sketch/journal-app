@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Журнал преподавателя</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f1117;--surface:#181c27;--card:#1e2235;--border:#2a3050;
+  --accent:#4f8ef7;--accent2:#7c5cfc;--text:#e8ecf4;--muted:#7a85a0;
+  --red:#f75f5f;--yellow:#f7c948;--green:#4fca7a;--blue:#4f8ef7;
+  --red-bg:rgba(247,95,95,0.12);--yellow-bg:rgba(247,201,72,0.12);
+  --green-bg:rgba(79,202,122,0.12);--blue-bg:rgba(79,142,247,0.15);
+  --radius:10px;--font:'Golos Text',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.logo{font-size:18px;font-weight:700;color:var(--accent);white-space:nowrap;}
+.logo span{color:var(--text);}
+.sep{width:1px;height:28px;background:var(--border);}
+select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px 28px 7px 12px;border-radius:var(--radius);font-family:var(--font);font-size:14px;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a85a0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;}
+select:focus{outline:none;border-color:var(--accent);}
+.btn-icon{background:transparent;color:var(--muted);font-size:18px;border:none;cursor:pointer;padding:4px 8px;margin-left:auto;}
+.btn-icon:hover{color:var(--accent);}
+.chip{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 10px;margin-bottom:4px;font-size:14px;}
+.error{color:#f75f5f;font-size:12px;margin-top:4px;margin-left:115px;}
+.btn{padding:7px 14px;border:none;border-radius:var(--radius);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--accent);}
+.content{padding:20px 24px;}
+.page-title{font-size:20px;font-weight:700;margin-bottom:4px;}
+.page-sub{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.stats-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;flex:1;min-width:100px;}
+.stat-num{font-size:22px;font-weight:700;font-family:var(--mono);color:var(--accent);}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+.weeks-section{margin-bottom:14px;}
+.weeks-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.weeks-info{font-size:13px;color:var(--text);margin-bottom:8px;font-weight:500;}
+.weeks-row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;}
+.wbtn{width:34px;height:34px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-family:var(--mono);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.wbtn:hover{border-color:var(--accent);color:var(--accent);}
+.wbtn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+.wbtn.sro{border-color:var(--accent2);color:var(--accent2);}
+.wbtn.sro.active{background:var(--accent2);border-color:var(--accent2);color:#fff;}
+.wbtn.rk{border-color:var(--yellow);color:var(--yellow);}
+.wbtn.rk.active{background:var(--yellow);border-color:var(--yellow);color:var(--bg);}
+.legend{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.leg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);}
+.ldot{width:8px;height:8px;border-radius:50%;}
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);}
+table{border-collapse:collapse;width:100%;min-width:650px;}
+thead th{background:var(--card);padding:9px 10px;font-size:10px;font-weight:700;color:var(--muted);text-align:center;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+thead th.thn{text-align:left;min-width:170px;}
+thead th.rk1h{color:var(--yellow);}
+thead th.rk2h{color:var(--accent2);}
+tbody tr{border-bottom:1px solid var(--border);transition:.1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(79,142,247,0.04);}
+td{padding:7px 10px;text-align:center;font-size:14px;vertical-align:middle;}
+td.tdn{font-family:var(--mono);font-size:11px;color:var(--muted);width:28px;}
+td.tdname{text-align:left;font-weight:600;min-width:170px;}
+.ttag{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px;}
+.tlec{background:rgba(79,142,247,.15);color:var(--blue);}
+.tprac{background:rgba(79,202,122,.15);color:var(--green);}
+.tsro{background:rgba(124,92,252,.2);color:var(--accent2);}
+.trk{background:rgba(247,201,72,.15);color:var(--yellow);}
+.gcell{cursor:pointer;}
+.gcell:hover .gd{opacity:.7;}
+.gd{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:24px;border-radius:5px;font-family:var(--mono);font-size:12px;font-weight:600;transition:.15s;}
+.gempty{color:var(--border);font-size:14px;}
+.gnb{background:rgba(122,133,160,0.15);color:var(--muted);}
+.gred{background:var(--red-bg);color:var(--red);}
+.gyellow{background:var(--yellow-bg);color:var(--yellow);}
+.ggreen{background:var(--green-bg);color:var(--green);}
+.gblue{background:var(--blue-bg);color:var(--blue);}
+.ginp{width:48px;height:24px;text-align:center;background:var(--surface);border:2px solid var(--accent);color:var(--text);border-radius:5px;font-family:var(--mono);font-size:12px;font-weight:600;outline:none;}
+.rkcell{min-width:95px;}
+.rkwrap{display:flex;align-items:center;gap:5px;}
+.rknum{font-family:var(--mono);font-size:12px;font-weight:700;min-width:28px;text-align:right;}
+.rkbg{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.rkfill{height:100%;border-radius:3px;transition:.4s;}
+.nbct{font-size:11px;color:var(--muted);font-family:var(--mono);}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;width:380px;max-width:95vw;}
+.modal h3{font-size:15px;margin-bottom:14px;}
+.msec{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px;font-weight:700;}
+.mrow{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.mrow label{font-size:13px;color:var(--muted);width:100px;}
+.modal input,.modal select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:8px;font-family:var(--font);font-size:13px;flex:1;}
+.modal input:focus{outline:none;border-color:var(--accent);}
+.mfooter{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.modal-header h3{margin:0;flex:1;}
+.modal-close{background:transparent;border:none;color:var(--muted);font-size:24px;cursor:pointer;padding:0;width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{color:var(--text);}
+.modal-section{margin-bottom:16px;}
+.section-buttons{display:flex;gap:8px;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">Журнал<span>Преподавателя</span></div>
+  <div class="sep"></div>
+  <select id="groupSel" onchange="onGroupChange()">
+    <option value="0">ИТ-231 (8 чел.)</option>
+    <option value="1">ИТ-232 (12 чел.)</option>
+  </select>
+  <select id="subjectSel" onchange="onSubjectChange()">
+    <option value="0">Математика</option>
+    <option value="1">Физика</option>
+  </select>
+  <button class="btn-icon" onclick="openSettings()">⚙</button>
+</div>
+
+<div class="content">
+  <div class="page-title" id="pageTitle">ИТ-231 · Математика</div>
+
+  <div class="stats-row" id="statsRow"></div>
+
+  <div class="weeks-section">
+    <div class="weeks-label">Недели</div>
+    <div class="weeks-info" id="weeks-info"></div>
+    <div class="weeks-row" id="wr1"></div>
+  </div>
+
+  <div class="table-wrap"><table id="jt"></table></div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeOv(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Настройки</h3>
+      <button class="modal-close" onclick="document.getElementById('overlay').classList.remove('open')">✕</button>
+    </div>
+    
+    <div class="modal-section">
+      <div class="msec">Группа</div>
+      <div class="mrow"><label>Название</label><input type="text" id="newGroupName" placeholder="Введите название группы" oninput="clearError('errorGroup')"></div>
+      <div class="error" id="errorGroup"></div>
+      <div class="section-buttons">
+        <button class="btn btn-ghost" onclick="addGroup()">+ Добавить группу</button>
+      </div>
+    </div>
+    
+    <div class="modal-section">
+      <div class="msec">Студент</div>
+      <div class="mrow"><label>ФИО</label><input type="text" id="nsn" placeholder="Введите ФИО студента" oninput="clearError('errorStudent')"></div>
+      <div class="error" id="errorStudent"></div>
+      <div class="mrow"><label>Группа</label>
+        <select id="nsg"></select>
+      </div>
+      <div class="section-buttons">
+        <button class="btn btn-ghost" onclick="addStudent()">+ Добавить студента</button>
+      </div>
+    </div>
+    
+    <div class="modal-section">
+      <div class="msec">Дисциплина</div>
+      <div class="mrow"><label>Группа</label>
+        <select id="subjGroupSel" onchange="updateSubjectList()"></select>
+      </div>
+      <div class="mrow"><label>Название</label><input type="text" id="nsubj" placeholder="Введите название дисциплины" list="subjectDatalist" oninput="clearError('errorSubject')"></div>
+      <datalist id="subjectDatalist"></datalist>
+      <div class="error" id="errorSubject"></div>
+      <div class="msec">Предметы группы</div>
+      <div id="subjectList"></div>
+      <div class="section-buttons">
+        <button class="btn btn-ghost" onclick="addSubject()">+ Добавить дисциплину</button>
+      </div>
+    </div>
+    
+    <div class="modal-section" style="margin-top:24px;border-top:1px solid var(--border);padding-top:16px;">
+      <div class="section-buttons">
+        <button class="btn btn-ghost" onclick="resetData()">⚠ Сбросить все данные</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WEEKS=15, SRO_W=[2,4,6,8,10,12,14], RK1=8, RK2=15;
+const SEMESTER_START = new Date(2026, 1, 1); // 1 февраля 2026
+
+function getWeekDateRange(week) {
+  const daysPerWeek = 5;
+  const millisecondsPerDay = 24 * 60 * 60 * 1000;
+  let currentDate = new Date(SEMESTER_START);
+  let weekCount = 1;
+  
+  while (weekCount < week) {
+    currentDate.setDate(currentDate.getDate() + 7);
+    weekCount++;
+  }
+  
+  // Проверяем, это понедельник ли (getDay() = 1)
+  while (currentDate.getDay() !== 1 && currentDate.getDay() !== 0) {
+    currentDate.setDate(currentDate.getDate() - 1);
+  }
+  if (currentDate.getDay() === 0) {
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+  
+  const startDate = new Date(currentDate);
+  const endDate = new Date(currentDate);
+  endDate.setDate(endDate.getDate() + 4);
+  
+  const formatDate = (d) => ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
+  return { startDate, endDate, displayStr: formatDate(startDate) + ' - ' + formatDate(endDate) };
+}
+
+function getCurrentWeek() {
+  const today = new Date();
+  let currentDate = new Date(SEMESTER_START);
+  
+  for (let w = 1; w <= WEEKS; w++) {
+    while (currentDate.getDay() !== 1 && currentDate.getDay() !== 0) {
+      currentDate.setDate(currentDate.getDate() - 1);
+    }
+    if (currentDate.getDay() === 0) {
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+    
+    const weekEnd = new Date(currentDate);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    
+    if (today >= currentDate && today <= weekEnd) {
+      return w;
+    }
+    
+    currentDate.setDate(currentDate.getDate() + 7);
+  }
+  return 1;
+}
+
+let groups=[
+  {name:"ИТ-231",students:["Абенов Арман","Джаксыбеков Нурлан","Ергалиев Санжар","Калиева Айгерим","Муратов Даулет","Нурмагамбетов Азамат","Сейтказинова Жанар","Темиров Бекзод"],subjects:["Математика","Физика"]},
+  {name:"ИТ-232",students:["Ахметов Берик","Байжанов Руслан","Досова Малика","Жунусов Тимур","Искакова Гульнара","Касымов Алибек","Мухамедов Саид","Нурланов Ерлан","Оразов Данияр","Серикбаева Аида","Токтаров Жандос","Хасенова Камила"],subjects:["Математика","Физика"]}
+];
+let grades={};
+let globalSubjects = [];
+
+function saveData(){
+  localStorage.setItem('grades', JSON.stringify(grades));
+  localStorage.setItem('groups', JSON.stringify(groups));
+  localStorage.setItem('globalSubjects', JSON.stringify(globalSubjects));
+}
+
+function loadData(){
+  const g = localStorage.getItem('grades');
+  if(g) grades = JSON.parse(g);
+  const gr = localStorage.getItem('groups');
+  if(gr) groups = JSON.parse(gr);
+  const gs = localStorage.getItem('globalSubjects');
+  if(gs) globalSubjects = JSON.parse(gs);
+}
+
+function resetData(){
+  localStorage.clear();
+  location.reload();
+}
+
+function initG(){
+  groups.forEach((g,gi)=>{
+    grades[gi]=grades[gi]||{};
+    g.subjects.forEach((_,si)=>{
+      grades[gi][si]=grades[gi][si]||{};
+      g.students.forEach(st=>{
+        grades[gi][si][st]=grades[gi][si][st]||{};
+        for(let w=1;w<=WEEKS;w++) grades[gi][si][st][w]=grades[gi][si][st][w]||{};
+      });
+    });
+  });
+}
+
+function fillTest(){
+  const gi=0,si=0;
+  const rows=[
+    {st:"Абенов Арман",        d:{1:{lec1:"+",lec2:"+",prac:82},2:{lec1:"+",lec2:"+",prac:78,sro:75},3:{lec1:"+",lec2:"+",prac:85},4:{lec1:"+",lec2:"+",prac:80,sro:78}}},
+    {st:"Джаксыбеков Нурлан",  d:{1:{lec1:"+",lec2:"НБ",prac:72},2:{lec1:"+",lec2:"+",prac:65,sro:60},3:{lec1:"+",lec2:"+",prac:70},4:{lec1:"+",lec2:"+",prac:71,sro:65}}},
+    {st:"Ергалиев Санжар",     d:{1:{lec1:"+",lec2:"+",prac:94},2:{lec1:"+",lec2:"+",prac:91,sro:88},3:{lec1:"+",lec2:"+",prac:95},4:{lec1:"+",lec2:"+",prac:93,sro:90}}},
+    {st:"Калиева Айгерим",     d:{1:{lec1:"+",lec2:"+",prac:62},2:{lec1:"+",lec2:"+",prac:66,sro:55},3:{lec1:"+",lec2:"+",prac:70},4:{lec1:"+",lec2:"+",prac:75,sro:70}}},
+    {st:"Муратов Даулет",      d:{1:{lec1:"+",lec2:"+",prac:87},2:{lec1:"+",lec2:"+",prac:82,sro:80},3:{lec1:"+",lec2:"+",prac:89},4:{lec1:"+",lec2:"+",prac:85,sro:82}}},
+    {st:"Нурмагамбетов Азамат",d:{1:{lec1:"+",lec2:"+",prac:"НБ"},2:{lec1:"+",lec2:"НБ",prac:60,sro:50},3:{lec1:"+",lec2:"+",prac:63},4:{lec1:"+",lec2:"+",prac:68,sro:60}}},
+    {st:"Сейтказинова Жанар",  d:{1:{lec1:"+",lec2:"+",prac:76},2:{lec1:"+",lec2:"+",prac:74,sro:72},3:{lec1:"+",lec2:"+",prac:79},4:{lec1:"+",lec2:"+",prac:78,sro:76}}},
+    {st:"Темиров Бекзод",      d:{1:{lec1:"+",lec2:"+",prac:91},2:{lec1:"+",lec2:"+",prac:87,sro:84},3:{lec1:"+",lec2:"+",prac:92},4:{lec1:"+",lec2:"+",prac:90,sro:88}}},
+  ];
+  rows.forEach(({st,d})=>Object.entries(d).forEach(([w,vals])=>{grades[gi][si][st][w]={...vals};}));
+}
+
+let cg=0,cs=0,cw=getCurrentWeek();
+
+function getTypes(w){
+  const t=[{k:'lec1',l:'Лекция 1',c:'lec'},{k:'lec2',l:'Лекция 2',c:'lec'},{k:'prac',l:'Практика',c:'prac'}];
+  if(SRO_W.includes(w)) t.push({k:'sro',l:'СРО',c:'sro'});
+  if(w===RK1) t.push({k:'rk1',l:'РК1',c:'rk'});
+  if(w===RK2) t.push({k:'rk2',l:'РК2',c:'rk'});
+  return t;
+}
+
+function getG(st,w,k){return grades[cg]?.[cs]?.[st]?.[w]?.[k];}
+function setG(st,w,k,v){
+  if(!grades[cg])grades[cg]={};
+  if(!grades[cg][cs])grades[cg][cs]={};
+  if(!grades[cg][cs][st])grades[cg][cs][st]={};
+  if(!grades[cg][cs][st][w])grades[cg][cs][st][w]={};
+  if(v===undefined)delete grades[cg][cs][st][w][k];
+  else grades[cg][cs][st][w][k]=v;
+}
+
+function calcNBPenalty(nb) {
+  if (nb <= 2) return 0;
+  if (nb <= 4) return 5;
+  if (nb <= 6) return 10;
+  if (nb <= 8) return 15;
+  if (nb <= 10) return 20;
+  return 25;
+}
+
+function calcRK(st, s, e) {
+  let scores = [];
+  for (let w = s; w <= e; w++) {
+    const g = grades[cg]?.[cs]?.[st]?.[w] || {};
+    if (g.prac !== undefined && g.prac !== 'НБ') scores.push(g.prac);
+    if (g.sro !== undefined && g.sro !== 'НБ') scores.push(g.sro);
+    if (w === 8 && s <= 8 && e >= 8 && g.rk1 !== undefined && g.rk1 !== 'НБ') scores.push(g.rk1);
+    if (w === 15 && s <= 15 && e >= 15 && g.rk2 !== undefined && g.rk2 !== 'НБ') scores.push(g.rk2);
+  }
+  const avg = scores.length ? scores.reduce((a,b)=>a+b,0) / scores.length : 0;
+  let progress_percent = 0;
+  if (scores.length > 0) {
+    let max_scores, step;
+    if (e <= 8) {
+      // РК1: 8 prac + 4 sro (weeks 2,4,6,8) + 1 rk = 13
+      max_scores = 13;
+      step = 85 / 12;
+    } else {
+      // РК2: 7 prac (9-15) + 3 sro (10,12,14) + 1 rk = 11
+      max_scores = 11;
+      step = 85 / 10;
+    }
+    progress_percent = 15 + (scores.length - 1) * step;
+  }
+  const rating = Math.ceil(avg * (progress_percent / 100));
+  let nb_lec_prac = 0;
+  for (let w = s; w <= e; w++) {
+    const g = grades[cg]?.[cs]?.[st]?.[w] || {};
+    if (g.lec1 === 'НБ') nb_lec_prac++;
+    if (g.lec2 === 'НБ') nb_lec_prac++;
+    if (g.prac === 'НБ') nb_lec_prac++;
+  }
+  const penalty = calcNBPenalty(nb_lec_prac);
+  return Math.max(0, rating - penalty);
+}
+function nbCount(st,s,e){let n=0;for(let w=s;w<=e;w++){const g=grades[cg]?.[cs]?.[st]?.[w]||{};Object.values(g).forEach(v=>{if(v==="НБ")n++;});}return n;}
+
+function gcls(v){if(v==="НБ")return"gnb";if(v>=90)return"gblue";if(v>=70)return"ggreen";if(v>=50)return"gyellow";return"gred";}
+function rkCol(r){if(r>=90)return"var(--blue)";if(r>=70)return"var(--green)";if(r>=50)return"var(--yellow)";return"var(--red)";}
+function ttag(c){const m={lec:"tlec",prac:"tprac",sro:"tsro",rk:"trk"},l={lec:"ЛЕК",prac:"ПРАК",sro:"СРО",rk:"РК"};return`<span class="ttag ${m[c]}">${l[c]}</span>`;}
+
+function rkBar(r,fc){
+  if(r===null)return`<span style="color:var(--muted);font-family:var(--mono);font-size:12px">—</span>`;
+  const c=fc||rkCol(r);
+  return`<div class="rkwrap"><span class="rknum" style="color:${c}">${r}</span><div class="rkbg"><div class="rkfill" style="width:${r}%;background:${c}"></div></div></div>`;
+}
+
+function render(){
+  document.getElementById('pageTitle').textContent=`${groups[cg].name} · ${groups[cg].subjects[cs]}`;
+  renderStats();renderWeeks();renderTable();
+}
+
+function renderStats(){
+  const sts=groups[cg].students;
+  const r1s=sts.map(st=>calcRK(st,1,8)).filter(r=>r!==null);
+  const r2s=cw>8?sts.map(st=>calcRK(st,9,15)).filter(r=>r!==null):[];
+  const a1=r1s.length?Math.round(r1s.reduce((a,b)=>a+b,0)/r1s.length):"—";
+  const a2=r2s.length?Math.round(r2s.reduce((a,b)=>a+b,0)/r2s.length):"—";
+  let s, e, label;
+  if (cw <= 8) {
+    s = 1; e = 8; label = "Посещаемость РК1";
+  } else {
+    s = 9; e = 15; label = "Посещаемость РК2";
+  }
+  const weeksInPeriod = e - s + 1;
+  const totalClasses = sts.length * 3 * weeksInPeriod;
+  let missed = 0;
+  sts.forEach(st => {
+    for (let w = s; w <= e; w++) {
+      const g = grades[cg]?.[cs]?.[st]?.[w] || {};
+      if (g.lec1 === 'НБ') missed++;
+      if (g.lec2 === 'НБ') missed++;
+      if (g.prac === 'НБ') missed++;
+    }
+  });
+  const attendancePercent = totalClasses > 0 ? ((totalClasses - missed) / totalClasses) * 100 : 0;
+  const rounded = attendancePercent.toFixed(1);
+  let color;
+  if (attendancePercent >= 90) color = "var(--green)";
+  else if (attendancePercent >= 75) color = "var(--yellow)";
+  else color = "var(--red)";
+  const actualWeek=getCurrentWeek();
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat-card"><div class="stat-num">${sts.length}</div><div class="stat-lbl">Студентов</div></div>
+    <div class="stat-card"><div class="stat-num">Нед.${actualWeek}</div><div class="stat-lbl">Текущая неделя</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--yellow)">${a1}</div><div class="stat-lbl">Ср. РК1</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent2)">${a2}</div><div class="stat-lbl">Ср. РК2</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:${color}">${rounded}%</div><div class="stat-lbl">${label}</div></div>`;
+}
+
+function renderWeeks(){
+  let h="";
+  for(let w=1;w<=15;w++){
+    const sro=SRO_W.includes(w),rk=(w===RK1||w===RK2),act=w===cw;
+    const c=act?"active":rk?"rk":sro?"sro":"";
+    h+=`<button class="wbtn ${c}" onclick="setWeek(${w})">${w}</button>`;
+  }
+  document.getElementById('wr1').innerHTML=h;
+  const weekRange = getWeekDateRange(cw);
+  document.getElementById('weeks-info').innerHTML=`${cw} Учебная неделя: ${weekRange.displayStr}`;
+}
+
+function renderTable(){
+  const sts=groups[cg].students;
+  const types=getTypes(cw);
+  const inRK2=cw>8;
+  let html="<thead><tr><th style='width:28px'>#</th><th class='thn'>Студент</th>";
+  types.forEach(t=>{html+=`<th>${ttag(t.c)}<br><span style="font-size:9px;font-weight:400">${t.l}</span></th>`;});
+  html+="<th>НБ</th><th class='rk1h'>РК1<br><span style='font-size:9px;font-weight:400'>нед.1–8</span></th>";
+  if(inRK2)html+="<th class='rk2h'>РК2<br><span style='font-size:9px;font-weight:400'>нед.9–15</span></th>";
+  html+="</tr></thead><tbody>";
+  sts.forEach((st,i)=>{
+    html+=`<tr><td class="tdn">${i+1}</td><td class="tdname">${st}</td>`;
+    types.forEach(t=>{
+      const v=getG(st,cw,t.k);
+      let d;
+      if(t.k.startsWith('lec')){
+        d = v === 'НБ' ? `<span class="gd gnb">НБ</span>` : `<span class="gd ggreen">+</span>`;
+      } else {
+        d = v===undefined ? `<span class="gd gempty">·</span>` : `<span class="gd ${gcls(v)}">${v}</span>`;
+      }
+      html+=`<td class="gcell" onclick="startEdit(this,'${st}',${cw},'${t.k}')"><span class="gw">${d}</span></td>`;
+    });
+    const nb_total = nbCount(st,1,cw);
+    let penalty_display = 0;
+    let s_nb = 1, e_nb = Math.min(cw, 8);
+    if (cw > 8) { s_nb = 9; e_nb = cw; }
+    for (let w = s_nb; w <= e_nb; w++) {
+      const g = grades[cg]?.[cs]?.[st]?.[w] || {};
+      if (g.lec1 === 'НБ') penalty_display++;
+      if (g.lec2 === 'НБ') penalty_display++;
+      if (g.prac === 'НБ') penalty_display++;
+    }
+    penalty_display = calcNBPenalty(penalty_display);
+    html+=`<td><span class="nbct">${nb_total>0?nb_total+"×НБ (" + (penalty_display>0?"-"+penalty_display:"0") + ")":"—"}</span></td>`;
+    html+=`<td class="rkcell">${rkBar(calcRK(st,1,8))}</td>`;
+    if(inRK2)html+=`<td class="rkcell">${rkBar(calcRK(st,9,15),"var(--accent2)")}</td>`;
+    html+="</tr>";
+  });
+  html+="</tbody>";
+  document.getElementById('jt').innerHTML=html;
+}
+
+let ec=null;
+function startEdit(cell,st,w,k){
+  if(ec)commitEdit();
+  ec={cell,st,w,k};
+  if(k.startsWith('lec')){
+    const cur=getG(st,w,k);
+    const newVal = cur === 'НБ' ? '+' : 'НБ';
+    setG(st,w,k,newVal);
+    ec=null;
+    render();
+    saveData();
+    return;
+  }
+  const cur=getG(st,w,k);
+  const inp=document.createElement('input');
+  inp.className='ginp';inp.value=cur!==undefined?cur:'';inp.placeholder='-/0-100';
+  const wrap=cell.querySelector('.gw');wrap.innerHTML='';wrap.appendChild(inp);
+  inp.focus();inp.select();
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){commitEdit();e.preventDefault();}if(e.key==='Escape')cancelEdit();});
+  inp.addEventListener('blur',()=>setTimeout(commitEdit,120));
+}
+function commitEdit(){
+  if(!ec)return;
+  const {cell,st,w,k}=ec;
+  if(k.startsWith('lec')){ec=null;return;} // already handled
+  const inp=cell.querySelector('.ginp');
+  if(!inp){ec=null;return;}
+  const raw=inp.value.trim().toUpperCase();
+  let val;
+  if(raw===''||raw===undefined)val=undefined;
+  else if(raw==='НБ'||raw==='-'||raw==='NB')val='НБ';
+  else{const n=parseInt(raw);val=(!isNaN(n)&&n>=0&&n<=100)?n:undefined;}
+  setG(st,w,k,val);ec=null;render();
+  saveData();
+  saveData();
+}
+function cancelEdit(){ec=null;render();}
+function setWeek(w){cw=w;render();}
+function onGroupChange(){
+  cg=parseInt(document.getElementById('groupSel').value);
+  cs=0;
+  const sel=document.getElementById('subjectSel');
+  sel.innerHTML=groups[cg].subjects.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
+  render();
+}
+function onSubjectChange(){cs=parseInt(document.getElementById('subjectSel').value);render();}
+function updateGroupSelect(){
+  const html=groups.map((g,i)=>`<option value="${i}">${g.name}</option>`).join('');
+  document.getElementById('groupSel').innerHTML=html;
+  document.getElementById('nsg').innerHTML=html;
+  document.getElementById('subjGroupSel').innerHTML=html;
+}
+function addGroup(){
+  const name=document.getElementById('newGroupName').value.trim();
+  const errorDiv = document.getElementById('errorGroup');
+  if(!name){
+    errorDiv.textContent = 'Заполните поле';
+    return;
+  }
+  if(groups.some(g=>g.name===name)){
+    errorDiv.textContent = 'Такая группа уже существует';
+    return;
+  }
+  errorDiv.textContent = '';
+  groups.push({name:name,students:[],subjects:['Математика','Физика']});
+  initG();updateGroupSelect();saveData();
+  document.getElementById('newGroupName').value='';
+  alert('Группа '+name+' добавлена');
+}
+function openSettings(){
+  updateGroupSelect();
+  updateSubjectList();
+  updateDatalist();
+  document.getElementById('overlay').classList.add('open');
+}
+function clearError(id){
+  document.getElementById(id).textContent = '';
+}
+function addStudent(){
+  const name=document.getElementById('nsn').value.trim();
+  const gi=parseInt(document.getElementById('nsg').value);
+  const errorDiv = document.getElementById('errorStudent');
+  if(!name){
+    errorDiv.textContent = 'Заполните поле';
+    return;
+  }
+  if(groups[gi].students.includes(name)){
+    errorDiv.textContent = 'Уже есть';
+    return;
+  }
+  errorDiv.textContent = '';
+  groups[gi].students.push(name);initG();render();
+  saveData();
+  document.getElementById('nsn').value='';
+  document.getElementById('overlay').classList.remove('open');
+}
+function addSubject(){
+  const gi = parseInt(document.getElementById('subjGroupSel').value);
+  const name=document.getElementById('nsubj').value.trim();
+  const errorDiv = document.getElementById('errorSubject');
+  if(!name){
+    errorDiv.textContent = 'Заполните поле';
+    return;
+  }
+  if(groups[gi].subjects.includes(name)){
+    errorDiv.textContent = 'Дисциплина уже есть в группе';
+    return;
+  }
+  errorDiv.textContent = '';
+  if (!globalSubjects.includes(name)) globalSubjects.push(name);
+  groups[gi].subjects.push(name);
+  saveData();
+  updateSubjectList();
+  updateDatalist();
+  document.getElementById('nsubj').value='';
+  // Если текущая группа, обновить subjectSel
+  if (gi === cg) {
+    onGroupChange();
+  }
+}
+function updateSubjectList(){
+  const gi = parseInt(document.getElementById('subjGroupSel').value);
+  if (isNaN(gi) || gi < 0 || gi >= groups.length) return;
+  const list = document.getElementById('subjectList');
+  list.innerHTML = groups[gi].subjects.map((subj, i) => 
+    `<div class="chip">${subj} <button class="btn-icon" onclick="removeSubject(${gi}, ${i})">×</button></div>`
+  ).join('');
+}
+function updateDatalist(){
+  const datalist = document.getElementById('subjectDatalist');
+  datalist.innerHTML = globalSubjects.map(s => `<option value="${s}">`).join('');
+}
+function removeSubject(gi, si){
+  groups[gi].subjects.splice(si, 1);
+  saveData();
+  updateSubjectList();
+  // Если текущая группа, обновить subjectSel
+  if (gi === cg) {
+    onGroupChange();
+  }
+}
+initG();
+if (!localStorage.getItem('grades') || !localStorage.getItem('groups')) {
+  fillTest();
+} else {
+  loadData();
+  if (globalSubjects.length === 0) {
+    globalSubjects = [...new Set(groups.flatMap(g => g.subjects))];
+    saveData();
+  }
+}
+render();
+updateDatalist();
+</script>
+</body>
+</html>
